@@ -26,8 +26,13 @@ use crate::util::progress_bar::ProgressBarStyle;
 
 /// Version of the `laufey` capi crate pinned in the workspace Cargo.lock.
 /// Populated by `cli/build.rs` and used to resolve matching prebuilt backend
-/// binaries from `github.com/littledivy/laufey/releases/tag/v{LAUFEY_VERSION}`.
+/// binaries from `LAUFEY_RELEASE_HOST` at tag `v{LAUFEY_VERSION}`.
 const LAUFEY_VERSION: &str = env!("LAUFEY_VERSION");
+
+/// Host of the laufey GitHub releases that ship the prebuilt backend binaries.
+/// Kept in one place so the release host can change without touching the URL
+/// builder or its test; `LAUFEY_VERSION` selects the tag under it.
+const LAUFEY_RELEASE_HOST: &str = "https://github.com/are-we-dodo-yet/laufey";
 
 /// Rustc target triple the deno binary was built for. Used as the default
 /// target when selecting a prebuilt laufey backend archive.
@@ -2177,9 +2182,7 @@ fn laufey_archive_name(backend: &str, target: &str) -> String {
 }
 
 fn laufey_release_url(file: &str) -> String {
-  format!(
-    "https://github.com/littledivy/laufey/releases/download/v{LAUFEY_VERSION}/{file}"
-  )
+  format!("{LAUFEY_RELEASE_HOST}/releases/download/v{LAUFEY_VERSION}/{file}")
 }
 
 /// Pick out the hex digest for `file` from a GNU `sha256sum`-style file. Each
@@ -3041,7 +3044,7 @@ fn dylib_parts(dylib_path: &Path) -> Result<DylibParts<'_>, AnyError> {
 ///
 /// # This is coupled to laufey's behaviour, across a repo boundary
 ///
-/// Mirrored against **laufey 0.7.0** (see `cli/rt_desktop/Cargo.toml`), whose
+/// Mirrored against **laufey 0.8.1** (see `cli/rt_desktop/Cargo.toml`), whose
 /// lookup this reproduces; it is verified only by apps starting, since the
 /// chop lives in laufey's C++ backend and nothing here can assert on it.
 ///
@@ -5924,9 +5927,7 @@ mod tests {
   fn release_url_uses_v_prefix() {
     let url = laufey_release_url("laufey-cef-aarch64-apple-darwin.tar.gz");
     assert!(
-      url.starts_with(
-        "https://github.com/littledivy/laufey/releases/download/v"
-      )
+      url.starts_with(&format!("{LAUFEY_RELEASE_HOST}/releases/download/v"))
     );
     assert!(url.ends_with("/laufey-cef-aarch64-apple-darwin.tar.gz"));
     // No spaces, no shell metachars — this string is fed to `curl` and to

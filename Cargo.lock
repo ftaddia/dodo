@@ -6587,9 +6587,8 @@ dependencies = [
 
 [[package]]
 name = "laufey"
-version = "0.7.0"
-source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "8a2a04490eb866f17dcbbb44c8277b45964eeb0f68bb17c444e69c2feff0db94"
+version = "0.8.1"
+source = "git+https://github.com/are-we-dodo-yet/laufey?tag=v0.8.1#5040649b2b059f3dcf151e34ce7e5bb8a8585021"
 dependencies = [
  "bindgen 0.72.1",
  "tokio",
